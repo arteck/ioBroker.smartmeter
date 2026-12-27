@@ -11,18 +11,22 @@
     "requestInterval": {
       "type": "number",
       "label": "field_requestInterval",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "min": 0,
       "help": "info_requestInterval"
     },
     "transport": {
       "type": "select",
       "label": "field_transport",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "options": [
         {
           "label": "value_transport_HttpRequestTransport",
@@ -49,9 +53,11 @@
     "protocol": {
       "type": "select",
       "label": "field_protocol",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "options": [
         {
           "label": "value_protocol_D0Protocol",
@@ -70,9 +76,11 @@
     "obisNameLanguage": {
       "type": "select",
       "label": "field_obisNameLanguage",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "options": [
         {
           "label": "value_obisNameLanguage_de",
@@ -87,11 +95,17 @@
     "obisFallbackMedium": {
       "type": "select",
       "label": "field_obisFallbackMedium",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "hidden": "data.protocol !== 'D0Protocol'",
       "options": [
+        {
+          "label": "value_obisFallbackMedium_none",
+          "value": ""
+        },
         {
           "label": "value_obisFallbackMedium_0",
           "value": "0"
@@ -150,25 +164,31 @@
       "label": "field_transportSerialPort",
       "command": "listUartOptions",
       "manual": true,
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "hidden": "data.transport !== 'SerialRequestResponseTransport' && data.transport !== 'SerialResponseTransport'"
     },
     "customSerialPort": {
       "type": "text",
       "label": "field_customSerialPort",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "hidden": "(data.transport !== 'SerialRequestResponseTransport' && data.transport !== 'SerialResponseTransport') || data.transportSerialPort !== '-'"
     },
     "transportSerialBaudrate": {
       "type": "number",
       "label": "field_transportSerialBaudrate",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "min": 300,
       "hidden": "data.transport !== 'SerialRequestResponseTransport' && data.transport !== 'SerialResponseTransport'",
       "help": "info_transportSerialBaudrate",
@@ -177,9 +197,11 @@
     "transportSerialDataBits": {
       "type": "select",
       "label": "field_transportSerialDataBits",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "hidden": "data.transport !== 'SerialRequestResponseTransport' && data.transport !== 'SerialResponseTransport'",
       "options": [
         {
@@ -208,9 +230,11 @@
     "transportSerialStopBits": {
       "type": "select",
       "label": "field_transportSerialStopBits",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "hidden": "data.transport !== 'SerialRequestResponseTransport' && data.transport !== 'SerialResponseTransport'",
       "options": [
         {
@@ -231,9 +255,11 @@
     "transportSerialParity": {
       "type": "select",
       "label": "field_transportSerialParity",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "hidden": "data.transport !== 'SerialRequestResponseTransport' && data.transport !== 'SerialResponseTransport'",
       "options": [
         {
@@ -266,9 +292,11 @@
     "transportSerialMessageTimeout": {
       "type": "number",
       "label": "field_transportSerialMessageTimeout",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "min": 1,
       "hidden": "data.transport !== 'SerialRequestResponseTransport' && data.transport !== 'SerialResponseTransport'",
       "unit": "s",
@@ -277,17 +305,21 @@
     "transportHttpRequestUrl": {
       "type": "text",
       "label": "field_transportHttpRequestUrl",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "hidden": "data.transport !== 'HttpRequestTransport'"
     },
     "transportHttpRequestTimeout": {
       "type": "number",
       "label": "field_transportHttpRequestTimeout",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "min": 500,
       "unit": "ms",
       "hidden": "data.transport !== 'HttpRequestTransport'",
@@ -296,25 +328,31 @@
     "transportLocalFilePath": {
       "type": "text",
       "label": "field_transportLocalFilePath",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "hidden": "data.transport !== 'LocalFileTransport'"
     },
     "transportTcpHost": {
       "type": "text",
       "label": "field_transportTcpHost",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "hidden": "data.transport !== 'TCPTransport'"
     },
     "transportTcpPort": {
       "type": "number",
       "label": "field_transportTcpPort",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "min": 1,
       "max": 65535,
       "hidden": "data.transport !== 'TCPTransport'"
@@ -323,13 +361,15 @@
       "type": "number",
       "label": "field_startDelay",
       "help": "info_startDelay",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "min": 0,
       "max": 600,
       "unit": "s",
-      "hidden": "data.transport !== 'TCPTransport'"
+      "hidden": "data.transport === 'HttpRequestTransport' || data.transport === 'LocalFileTransport'"
     },
     "_protocol": {
       "type": "header",
@@ -340,9 +380,11 @@
     "protocolD0WakeupCharacters": {
       "type": "number",
       "label": "field_protocolD0WakeupCharacters",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "min": 0,
       "hidden": "data.protocol !== 'D0Protocol'",
       "help": "info_protocolD0WakeupCharacters"
@@ -350,27 +392,33 @@
     "protocolD0DeviceAddress": {
       "type": "text",
       "label": "field_protocolD0DeviceAddress",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "hidden": "data.protocol !== 'D0Protocol'",
       "help": "info_protocolD0DeviceAddress"
     },
     "protocolD0SignOnMessage": {
       "type": "text",
       "label": "field_protocolD0SignOnMessage",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "hidden": "data.protocol !== 'D0Protocol'",
       "help": "info_protocolD0SignOnMessage"
     },
     "protocolD0ModeOverwrite": {
       "type": "select",
       "label": "field_protocolD0ModeOverwrite",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "hidden": "data.protocol !== 'D0Protocol'",
       "options": [
         {
@@ -403,9 +451,11 @@
     "protocolD0BaudrateChangeoverOverwrite": {
       "type": "number",
       "label": "field_protocolD0BaudrateChangeoverOverwrite",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "min": 300,
       "unit": "baud",
       "hidden": "data.protocol !== 'D0Protocol'",
@@ -414,9 +464,11 @@
     "anotherQueryDelay": {
       "type": "number",
       "label": "field_anotherQueryDelay",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "min": 0,
       "unit": "ms",
       "hidden": "data.protocol !== 'D0Protocol'",
@@ -425,17 +477,21 @@
     "protocolSmlIgnoreInvalidCRC": {
       "type": "checkbox",
       "label": "field_protocolSmlIgnoreInvalidCRC",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "hidden": "data.protocol !== 'SmlProtocol'"
     },
     "protocolSmlInputEncoding": {
       "type": "select",
       "label": "field_protocolSmlInputEncoding",
+      "xs": 12,
       "sm": 12,
       "md": 6,
       "lg": 4,
+      "xl": 4,
       "hidden": "data.protocol !== 'SmlProtocol'",
       "options": [
         {

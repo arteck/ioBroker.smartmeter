@@ -18,10 +18,27 @@ let smTransport;
 let startTimer = null;
 let recoveryTimer = null;
 let hadError = false;
+let messageTimeout = 120000; // default of smartmeter-obis for all transports
 const stateTypes = {};
 const { SerialPort } = require('serialport');
 
 const smValues = {};
+
+// Entry of the port list to enter the path manually, also needed when the ports can not be listed (e.g. in Docker)
+const CUSTOM_PORT = { value: '-', label: 'Custom / benutzerdefiniert' };
+
+// Numeric settings, the configuration page stores "" (or null) when the field is empty
+const NUMBER_SETTINGS = [
+    'transportSerialBaudrate',
+    'transportSerialDataBits',
+    'transportSerialStopBits',
+    'transportSerialMessageTimeout',
+    'transportHttpRequestTimeout',
+    'protocolD0WakeupCharacters',
+    'protocolD0BaudrateChangeoverOverwrite',
+    'obisFallbackMedium',
+    'anotherQueryDelay',
+];
 
 let stopInProgress = false;
 let connected = null;
@@ -240,9 +257,19 @@ function main() {
         return;
     }
     smOptions.transport = adapter.config.transport;
-    smOptions.requestInterval = adapter.config.requestInterval = adapter.config.requestInterval || 300;
-    if (adapter.config.anotherQueryDelay) {
-smOptions.anotherQueryDelay = adapter.config.anotherQueryDelay;
+    // 0 is a valid value (continuous reading), only an empty field means the default
+    const requestInterval = parseFloat(adapter.config.requestInterval);
+    adapter.config.requestInterval = isNaN(requestInterval) ? 300 : requestInterval;
+    // as string because smartmeter-obis 4.0.0 reads only the first D0 message via TCP with the number 0
+    smOptions.requestInterval = String(adapter.config.requestInterval);
+    for (const name of NUMBER_SETTINGS) {
+        if (isNaN(parseInt(adapter.config[name], 10))) {
+            adapter.config[name] = null; // not set, use the default of the library
+        }
+    }
+    if (adapter.config.anotherQueryDelay !== null) {
+        // as string because the library uses its default of 1000ms with the number 0
+        smOptions.anotherQueryDelay = String(adapter.config.anotherQueryDelay);
 }
     if (adapter.config.transport.indexOf('Serial') === 0) { // we have a Serial connection
         if (adapter.config.transportSerialPort === '-') {
@@ -293,10 +320,10 @@ adapter.config.transportSerialPort = adapter.config.customSerialPort;
         if (adapter.config.transportSerialMessageTimeout !== null && adapter.config.transportSerialMessageTimeout !== undefined) {
             adapter.config.transportSerialMessageTimeout = parseInt(adapter.config.transportSerialMessageTimeout, 10)*1000;
             if (adapter.config.transportSerialMessageTimeout < 1000) {
-                adapter.log.error(`HTTP Request timeout ${  adapter.config.transportSerialMessageTimeout  } invalid, check your configuration!`);
+                adapter.log.error(`Serial port message timeout ${  adapter.config.transportSerialMessageTimeout  } invalid, check your configuration!`);
                 return;
             }
-            smOptions.transportSerialMessageTimeout = adapter.config.transportSerialMessageTimeout;
+            smOptions.transportSerialMessageTimeout = messageTimeout = adapter.config.transportSerialMessageTimeout;
         }
 
         //adapter.config.transportSerialMaxBufferSize
@@ -316,7 +343,7 @@ adapter.config.transportSerialPort = adapter.config.customSerialPort;
         }
     } else if (adapter.config.transport === 'LocalFileTransport') { // we have a LocalFile connection
         if (!adapter.config.transportLocalFilePath) {
-            adapter.log.error('HTTP Request URL is undefined, check your configuration!');
+            adapter.log.error('Local file path is undefined, check your configuration!');
             return;
         }
         smOptions.transportLocalFilePath = adapter.config.transportLocalFilePath;
@@ -348,8 +375,8 @@ smOptions.protocolD0DeviceAddress = adapter.config.protocolD0DeviceAddress;
         if (adapter.config.protocolD0SignOnMessage) {
 smOptions.protocolD0SignOnMessage = adapter.config.protocolD0SignOnMessage;
 }
-        if (adapter.config.protocolD0SignOnMessage) {
-smOptions.protocolD0SignOnMessage = adapter.config.protocolD0SignOnMessage;
+        if (adapter.config.protocolD0ModeOverwrite) {
+            smOptions.protocolD0ModeOverwrite = adapter.config.protocolD0ModeOverwrite;
 }
         if (adapter.config.protocolD0BaudrateChangeoverOverwrite !== null && adapter.config.protocolD0BaudrateChangeoverOverwrite !== undefined  && adapter.config.protocolD0BaudrateChangeoverOverwrite !== "") {
             adapter.config.protocolD0BaudrateChangeoverOverwrite = parseInt(adapter.config.protocolD0BaudrateChangeoverOverwrite, 10);
@@ -427,7 +454,11 @@ return;
         hadError = true;
         // the transport sometimes does not recover after an error -> restart adapter if no valid data arrives again
         if (!recoveryTimer) {
-            const waitMs = Math.max(60, (parseInt(adapter.config.requestInterval, 10) || 0) * 3) * 1000;
+            // give the transport the time for several attempts, one can take up to the message timeout
+            const waitMs = Math.min(
+                Math.max(3 * (Math.max(adapter.config.requestInterval, 0) * 1000 + messageTimeout), 60000),
+                0x7fffffff, // maximum of setTimeout
+            );
             recoveryTimer = setTimeout(() => {
                 recoveryTimer = null;
                 if (stopInProgress) {
@@ -572,7 +603,7 @@ return;
             adapter.log.debug(`Data for ${ ioChannelId  } unchanged`);
         }
     }
-    adapter.log.info(`Received ${  Object.keys(obisResult).length  } values, ${  updateCount  } updated`);
+    adapter.log.debug(`Received ${  Object.keys(obisResult).length  } values, ${  updateCount  } updated`);
 }
 
 function processMessage(obj) {
@@ -584,11 +615,12 @@ return;
 
     switch (obj.command) {
         case 'listUart':
+        case 'listUartOptions':
             if (obj.callback) {
                 if (SerialPort) {
                     // read all found serial ports
                     SerialPort.list().then(ports => {
-                        adapter.log.info(`List of port: ${  JSON.stringify(ports)}`);
+                        adapter.log.debug(`List of port: ${  JSON.stringify(ports)}`);
                         if (process.platform !== 'win32') {
                             ports.forEach(port => {
                                 if (port.pnpId) {
@@ -605,17 +637,21 @@ return;
                                 }
                             });
                         }
-                        adapter.sendTo(obj.from, obj.command, obj.command === 'listUartOptions' ? ports.map(port => ({value: port.path, label: port.realPath ? `${port.path  } (${  port.realPath  })` : port.path})).concat([{value: '-', label: 'Custom / benutzerdefiniert'}]) : ports, obj.callback);
+                        adapter.sendTo(obj.from, obj.command, obj.command === 'listUartOptions' ? ports.map(port => ({value: port.path, label: port.realPath ? `${port.path  } (${  port.realPath  })` : port.path})).concat([CUSTOM_PORT]) : ports, obj.callback);
                     }).catch(err => {
                         adapter.log.warn(`Can not get Serial port list: ${  err}`);
-                        adapter.sendTo(obj.from, obj.command, obj.command === 'listUartOptions' ? [] : [{path: 'Not available'}], obj.callback);
+                        adapter.sendTo(obj.from, obj.command, obj.command === 'listUartOptions' ? [CUSTOM_PORT] : [{path: 'Not available'}], obj.callback);
                     });
                 } else {
                     adapter.log.warn('Module serialport is not available');
-                    adapter.sendTo(obj.from, obj.command, obj.command === 'listUartOptions' ? [] : [{path: 'Not available'}], obj.callback);
+                    adapter.sendTo(obj.from, obj.command, obj.command === 'listUartOptions' ? [CUSTOM_PORT] : [{path: 'Not available'}], obj.callback);
                 }
             }
             break;
+        default:
+            if (obj.callback) {
+                adapter.sendTo(obj.from, obj.command, { error: `Unknown command ${obj.command}` }, obj.callback);
+            }
     }
 }
 

@@ -120,7 +120,6 @@
     "platform": "Javascript/Node.js",
     "mode": "daemon",
     "messagebox": true,
-    "subscribe": "messagebox",
     "stopBeforeUpdate": true,
     "icon": "smartmeter.png",
     "extIcon": "https://raw.githubusercontent.com/Apollon77/ioBroker.smartmeter/master/admin/smartmeter.png",
@@ -129,7 +128,6 @@
       "type": "free",
       "license": "MIT"
     },
-    "npmLibs": [],
     "type": "energy",
     "keywords": [
       "iobroker",

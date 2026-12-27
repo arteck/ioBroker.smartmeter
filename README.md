@@ -93,7 +93,10 @@ When the adapter crashes or an other Code error happens, this error message that
 ### **WORK IN PROGRESS**
 * (arteck) add watchdog
 * (arteck) switch to jsonConfig
-* (arteck) Dependencies have been updated
+* (arteck) Dependencies have been updated, Node.js 22 or newer is required
+* (Schimi1983) "D0: Mode-Overwrite" is used again. If you once selected a mode there and reading works without it, please set it back to "Use mode defined by the device"
+* (Schimi1983) Request interval 0 (continuous reading) and empty number fields are handled correctly
+* (Schimi1983) The list of serial ports works again on the configuration page
 
 ### 3.4.0 (2023-11-25)
 * IMPORTANT: This version requires at least Node.js 16+
